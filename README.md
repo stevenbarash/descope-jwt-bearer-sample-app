@@ -3,7 +3,7 @@
 Simple demo showing a web app exchanging a Descope session JWT for a scoped token that an internal API validates and uses to return user-specific data.
 
 ## Prerequisites
-- Node 18+ and pnpm
+- Node 18+ and npm
 - Env vars set (dotenv supported):
   - `DESCOPE_PROJECT_ID`
   - `INTERNAL_API_CLIENT_ID`
@@ -11,8 +11,8 @@ Simple demo showing a web app exchanging a Descope session JWT for a scoped toke
 
 ## Setup
 ```bash
-cd /Users/stevenbarash/Developer/jwt-bearer-demo
-pnpm install
+cd /Users/stevenbarash/Downloads/descope-jwt-bearer-sample-app-main
+npm install
 
 # Option A: .env file (same directory)
 cat > .env <<'EOF'
@@ -29,10 +29,10 @@ export INTERNAL_API_CLIENT_ID=your_internal_api_client_id
 In two terminals:
 ```bash
 # Internal API (port 3001)
-pnpm start:internal
+npm run start:internal
 
 # Web app (port 3000)
-pnpm start:web
+npm run start:web
 ```
 
 ## Demo flow (end-to-end)
@@ -77,7 +77,7 @@ Step C — Backend → Internal API
 - `WEB_APP_PORT`, `INTERNAL_API_PORT`, `INTERNAL_API_URL` — optional; change ports or internal API target (e.g., remote service).
 
 ## Verify the flow quickly
-- Start both servers (`pnpm start:internal` and `pnpm start:web`).
+- Start both servers (`npm run start:internal` and `npm run start:web`).
 - Sign in; confirm textarea auto-fills a session JWT.
 - Click “Call Internal API”; expect exchange status pill → success, internal API pill → success.
 - Response shows `userId` plus mock data when `sub` matches known IDs.
