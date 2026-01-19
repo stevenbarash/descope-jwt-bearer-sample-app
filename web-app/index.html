@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JWT Bearer Token Exchange Demo</title>
+    <style>
+      :root {
+        --bg: #e8f6f2;
+        --card: #ffffff;
+        --border: #c5e7dd;
+        --accent: #00a6b4; /* primary teal */
+        --accent-2: #3defe9; /* mid gradient */
+        --accent-3: #5cf34f; /* end gradient */
+        --text: #0f1f28;
+        --muted: #3f4f5c;
+        --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        --success: #16a34a;
+        --warn: #d97706;
+        --error: #dc2626;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: linear-gradient(180deg, var(--bg) 0%, #ffffff 60%);
+        color: var(--text);
+        margin: 0;
+        padding: 28px;
+      }
+      h1,
+      h2 {
+        margin: 0 0 6px;
+        line-height: 1.2;
+      }
+      p {
+        margin: 0 0 10px;
+        color: var(--muted);
+      }
+      .page {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(0, 166, 180, 0.16);
+        color: var(--accent);
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.06);
+      }
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-subtle {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        background: #ffffff;
+      }
+      .pill.info {
+        color: var(--accent);
+        background: rgba(0, 166, 180, 0.1);
+        border-color: rgba(0, 166, 180, 0.26);
+      }
+      .pill.success {
+        color: var(--success);
+        background: rgba(22, 163, 74, 0.1);
+        border-color: rgba(22, 163, 74, 0.18);
+      }
+      .pill.warn {
+        color: var(--warn);
+        background: rgba(247, 151, 97, 0.14);
+        border-color: rgba(247, 151, 97, 0.32);
+      }
+      .pill.error {
+        color: var(--error);
+        background: rgba(220, 38, 38, 0.1);
+        border-color: rgba(220, 38, 38, 0.18);
+      }
+      .pill.muted {
+        color: var(--muted);
+        background: #ffffff;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 14px;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 170px;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #b5dcd0;
+        font-family: var(--mono);
+        color: var(--text);
+        background: #f7fbf9;
+      }
+      button {
+        padding: 0.78rem 1.3rem;
+        font-size: 0.98rem;
+        cursor: pointer;
+        border: 1px solid var(--accent);
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
+        color: #0b1a20;
+        font-weight: 700;
+        box-shadow: 0 10px 24px rgba(0, 166, 180, 0.2);
+        transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.12s ease;
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      button:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      .ghost-btn {
+        background: #ffffff;
+        color: var(--text);
+        border: 1px solid var(--border);
+        font-weight: 600;
+      }
+      .button-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      pre {
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 12px;
+        border-radius: 10px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: var(--mono);
+        margin: 0;
+        max-height: 340px;
+        overflow: auto;
+      }
+      .info-bar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        color: var(--muted);
+      }
+      .info-chip {
+        padding: 7px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        font-family: var(--mono);
+        font-size: 0.88rem;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .timeline {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 10px;
+      }
+      .timeline-step {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px dashed rgba(0, 166, 180, 0.28);
+        background: #ffffff;
+        word-break: break-word;
+      }
+      .timeline-step code {
+        display: inline-block;
+        background: rgba(0, 166, 180, 0.12);
+        color: var(--text);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-family: var(--mono);
+        overflow-wrap: anywhere;
+        word-break: break-all;
+      }
+      .timeline-step strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .stat-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .token-meta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-family: var(--mono);
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .small {
+        font-size: 0.88rem;
+      }
+      .timestamp {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="hero">
+        <div>
+          <div class="badge">🔐 Local demo • JWT bearer exchange</div>
+          <h1>JWT Bearer Token Exchange</h1>
+          <p class="section-subtle">
+            Sign in with Descope, exchange the session JWT on the backend for an access token, then
+            call an internal API that validates issuer, audience, and JWKS.
+          </p>
+        </div>
+        <div class="stat-row">
+          <span class="pill info">Step 1: Login</span>
+          <span class="pill info">Step 2: Exchange</span>
+          <span class="pill info">Step 3: Internal API</span>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="card-header">
+          <div class="section-title">Environment</div>
+          <span class="pill muted">Local-only demo</span>
+        </div>
+        <p class="small">Values pulled from your local config to render the widget and exchange call.</p>
+        <div class="info-bar" id="info-bar">
+          <div class="info-chip">Loading config...</div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="section-title">Demo flow at a glance</div>
+        <div class="timeline">
+          <div class="timeline-step">
+            <strong>1) Browser → Descope</strong>
+            Sign in via Descope to get a session JWT.
+          </div>
+          <div class="timeline-step">
+            <strong>2) Web backend → Token endpoint</strong>
+            Exchange the session JWT using
+            <code>grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer</code>.
+          </div>
+          <div class="timeline-step">
+            <strong>3) Web backend → Internal API</strong>
+            Send the exchanged access token as Authorization: Bearer ...
+          </div>
+          <div class="timeline-step">
+            <strong>4) Internal API</strong>
+            Validate issuer/audience/JWKS (RS256) then return mock user data.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card stack">
+          <div class="card-header">
+            <div class="section-title">Step 1 · Login</div>
+            <span id="status-pill" class="pill muted">Loading config...</span>
+          </div>
+          <p class="small">
+            Embedded Descope web component; on success we capture the session JWT automatically.
+          </p>
+          <descope-wc id="descope" flow-id="sign-up-or-in" session-type="jwt"></descope-wc>
+        </div>
+
+        <div class="card stack">
+          <div class="card-header">
+            <div class="section-title">Step 2 · Session JWT</div>
+            <span class="pill info">Used as JWT bearer assertion</span>
+          </div>
+          <div class="token-meta">
+            <span id="token-length">Length: —</span>
+            <span id="token-exp">exp: —</span>
+          </div>
+          <textarea
+            id="jwt-input"
+            placeholder="Auto-fills after login; you can also paste a session JWT here"
+          ></textarea>
+          <div class="hint">We send this JWT as the <code>assertion</code> in the bearer grant.</div>
+          <div class="button-row">
+            <button id="call-btn" disabled>Call Internal API</button>
+            <button id="copy-btn" class="ghost-btn" type="button">Copy JWT</button>
+            <button id="logout-btn" class="ghost-btn" type="button">Logout / Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="card-header">
+          <div class="section-title">Step 3 · Exchange & Internal API</div>
+          <div class="stat-row">
+            <span id="exchange-status" class="pill muted">Exchange: waiting</span>
+            <span id="internal-status" class="pill muted">Internal API: waiting</span>
+          </div>
+        </div>
+        <p class="small">Server: POST bearer grant → fetch access token → call internal API.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card stack">
+          <div class="label-row">
+            <div class="section-title">Response</div>
+            <div class="timestamp" id="timestamp">Waiting...</div>
+          </div>
+          <pre id="response-box">Waiting for request...</pre>
+        </div>
+        <div class="card stack">
+          <div class="section-title">Debug</div>
+          <p class="small">Config + last exchange/internal errors (if any).</p>
+          <pre id="debug-box">Loading...</pre>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="https://unpkg.com/@descope/web-component@latest/dist/index.js"></script>
+    <script>
+      const btn = document.getElementById('call-btn');
+      const logoutBtn = document.getElementById('logout-btn');
+      const copyBtn = document.getElementById('copy-btn');
+      const input = document.getElementById('jwt-input');
+      const responseBox = document.getElementById('response-box');
+      const debugBox = document.getElementById('debug-box');
+      const infoBar = document.getElementById('info-bar');
+      const timestampEl = document.getElementById('timestamp');
+      const tokenLengthEl = document.getElementById('token-length');
+      const tokenExpEl = document.getElementById('token-exp');
+      const statusPill = document.getElementById('status-pill');
+      const exchangeStatus = document.getElementById('exchange-status');
+      const internalStatus = document.getElementById('internal-status');
+      let descope = document.getElementById('descope');
+      let sessionJwt = '';
+      let debugConfig = {};
+
+      const setCallEnabled = (enabled) => {
+        btn.disabled = !enabled;
+      };
+
+      const setResponse = (value) => {
+        responseBox.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+      };
+
+      const setDebug = (value) => {
+        debugBox.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+      };
+
+      const setPill = (el, text, tone = 'info') => {
+        if (!el) return;
+        el.textContent = text;
+        el.className = `pill ${tone}`;
+      };
+
+      const setInfoBar = ({ projectId, baseUrl, tokenEndpoint }) => {
+        infoBar.innerHTML = '';
+        [
+          ['projectId', projectId],
+          ['baseUrl', baseUrl],
+          ['tokenEndpoint', tokenEndpoint],
+        ].forEach(([label, value]) => {
+          const div = document.createElement('div');
+          div.className = 'info-chip';
+          div.textContent = `${label}: ${value || 'n/a'}`;
+          infoBar.appendChild(div);
+        });
+      };
+
+      const decodeBase64Url = (str) => {
+        const pad = str.length % 4 === 0 ? '' : '='.repeat(4 - (str.length % 4));
+        return atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+      };
+
+      const parseJwt = (token) => {
+        try {
+          const [, payload] = token.split('.');
+          if (!payload) return null;
+          return JSON.parse(decodeBase64Url(payload));
+        } catch (err) {
+          return null;
+        }
+      };
+
+      const updateTokenInsights = (token) => {
+        if (!token) {
+          tokenLengthEl.textContent = 'Length: —';
+          tokenExpEl.textContent = 'exp: —';
+          return;
+        }
+        tokenLengthEl.textContent = `Length: ${token.length} chars`;
+        const parsed = parseJwt(token);
+        if (parsed?.exp) {
+          const expDate = new Date(parsed.exp * 1000);
+          tokenExpEl.textContent = `exp: ${expDate.toLocaleString()}`;
+        } else {
+          tokenExpEl.textContent = 'exp: (not present)';
+        }
+      };
+
+      const attachDescopeListeners = () => {
+        descope?.addEventListener('success', (event) => {
+          sessionJwt = event.detail?.sessionJwt || '';
+          if (sessionJwt) {
+            input.value = sessionJwt;
+            setResponse('Session acquired via Descope. Ready to call internal API.');
+            setCallEnabled(true);
+            setPill(statusPill, 'Signed in (session JWT loaded)', 'success');
+            updateTokenInsights(sessionJwt);
+          }
+        });
+
+        descope?.addEventListener('error', (event) => {
+          setResponse({ error: 'Login failed', details: event.detail });
+          setPill(statusPill, 'Login error', 'error');
+        });
+      };
+
+      const initConfig = async () => {
+        try {
+          const resp = await fetch('/api/debug-config');
+          if (!resp.ok) throw new Error(`Config fetch failed: ${resp.statusText}`);
+          const { projectId, baseUrl, ...rest } = await resp.json();
+          debugConfig = { projectId, baseUrl, ...rest };
+          descope.setAttribute('project-id', projectId);
+          if (baseUrl) descope.setAttribute('base-url', baseUrl);
+          setPill(statusPill, 'Ready to sign in', 'info');
+          setDebug(debugConfig);
+          setInfoBar({ projectId, baseUrl, tokenEndpoint: rest.tokenEndpoint });
+        } catch (err) {
+          setPill(statusPill, 'Config failed — paste JWT manually', 'warn');
+          setResponse({ error: 'Config load failed', details: err.message });
+          setDebug({ error: 'Config load failed', details: err.message });
+        }
+      };
+
+      attachDescopeListeners();
+
+      const clearSession = () => {
+        sessionJwt = '';
+        input.value = '';
+        setCallEnabled(false);
+        timestampEl.textContent = 'Waiting...';
+        setResponse('Session cleared. Login again or paste a session JWT.');
+        setDebug(debugConfig);
+        setPill(statusPill, 'Ready to sign in', 'info');
+        setPill(exchangeStatus, 'Exchange: waiting', 'muted');
+        setPill(internalStatus, 'Internal API: waiting', 'muted');
+        updateTokenInsights('');
+      };
+
+      const tryLogoutWidget = async () => {
+        try {
+          if (descope?.logout) {
+            await descope.logout();
+          }
+        } catch (err) {
+          // eslint-disable-next-line no-console
+          console.warn('Descope logout failed (non-blocking):', err);
+        }
+      };
+
+      // Exchange session JWT -> access token -> call internal API
+      btn.addEventListener('click', async () => {
+        const userJwt = input.value.trim() || sessionJwt;
+        if (!userJwt) {
+          setResponse('Login first or paste a session JWT.');
+          return;
+        }
+
+        timestampEl.textContent = new Date().toLocaleTimeString();
+        setResponse('Calling internal API...');
+        setPill(exchangeStatus, 'Exchange: sending...', 'info');
+        setPill(internalStatus, 'Internal API: waiting', 'muted');
+
+        try {
+          const resp = await fetch('/api/call-internal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userJwt }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            setResponse({ error: data.error, details: data.details });
+            setDebug({ ...debugConfig, lastError: data });
+            setPill(exchangeStatus, 'Exchange: failed', 'error');
+            setPill(internalStatus, 'Internal API: skipped', 'warn');
+          } else {
+            setResponse(data);
+            setDebug({ ...debugConfig, lastSuccess: true });
+            setPill(exchangeStatus, 'Exchange: success', 'success');
+            setPill(internalStatus, 'Internal API: success', 'success');
+          }
+        } catch (err) {
+          setResponse({ error: 'Request failed', details: err.message });
+          setDebug({ ...debugConfig, lastError: err.message });
+          setPill(exchangeStatus, 'Exchange: failed', 'error');
+          setPill(internalStatus, 'Internal API: error', 'error');
+        }
+      });
+
+      logoutBtn.addEventListener('click', async () => {
+        await tryLogoutWidget();
+        clearSession();
+        const parent = descope?.parentElement;
+        if (parent && descope) {
+          const fresh = document.createElement('descope-wc');
+          fresh.id = 'descope';
+          fresh.setAttribute('flow-id', descope.getAttribute('flow-id') || 'sign-up-or-in');
+          fresh.setAttribute('session-type', descope.getAttribute('session-type') || 'jwt');
+          const projectId = descope.getAttribute('project-id');
+          const baseUrl = descope.getAttribute('base-url');
+          if (projectId) fresh.setAttribute('project-id', projectId);
+          if (baseUrl) fresh.setAttribute('base-url', baseUrl);
+          parent.replaceChild(fresh, descope);
+          descope = fresh;
+          attachDescopeListeners();
+        }
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        const value = (input.value || '').trim();
+        if (!value) {
+          setResponse('Nothing to copy — login first or paste a JWT.');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(value);
+          setResponse('Session JWT copied to clipboard.');
+        } catch (err) {
+          setResponse({ error: 'Copy failed', details: err.message });
+        }
+      });
+
+      input.addEventListener('input', (event) => {
+        const value = event.target.value.trim();
+        setCallEnabled(Boolean(value));
+        updateTokenInsights(value);
+      });
+
+      initConfig();
+    </script>
+  </body>
+</html>
